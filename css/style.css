@@ -127,7 +127,7 @@ main { position: relative; z-index: 0; } /* todo o conteúdo fica abaixo do head
 @keyframes suggestIn { from { opacity: 0; transform: translate(-50%, 12px); } }
 
 /* ===== Hero ===== */
-.hero { min-height: 100vh; display: flex; align-items: center; padding: 120px 0 80px; overflow: hidden; }
+.hero { min-height: 100vh; display: flex; align-items: center; padding: 120px 0 80px; overflow: hidden; overflow: clip; } /* clip: o hero não pode ser rolado por dentro */
 .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5; pointer-events: none; }
 .g1 { width: 520px; height: 520px; background: #7c3aed; top: -140px; left: -160px; opacity: 0.35; animation: drift 14s ease-in-out infinite alternate; }
 .g2 { width: 480px; height: 480px; background: #0891b2; bottom: -160px; right: -120px; opacity: 0.3; animation: drift 16s ease-in-out infinite alternate-reverse; }
@@ -273,7 +273,7 @@ main { position: relative; z-index: 0; } /* todo o conteúdo fica abaixo do head
 .quiz-note a { color: var(--cyan); font-weight: 700; text-decoration: none; }
 
 /* ===== O time (polaroides) ===== */
-.team { background: var(--bg-2); overflow: hidden; }
+.team { background: var(--bg-2); overflow: hidden; overflow: clip; }
 .team .section-head p:not(.eyebrow) { color: var(--muted); }
 .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 290px)); justify-content: center; gap: 56px; }
 .team-card { position: relative; --tilt: 0deg; --x: 0px; --y: 0px; transition: filter .4s ease, opacity .4s ease; }

@@ -142,6 +142,12 @@ menu.querySelectorAll("a").forEach((a) =>
     box.style.transition = ms ? `clip-path ${ms}ms ${EASE}` : "none";
     box.style.clipPath = `inset(0 0 0 ${left}px round 28px)`;
   };
+  // rola só a janela (scrollIntoView também rolaria o próprio hero por dentro, deslocando o texto para baixo do header)
+  const scrollToCard = (where) => {
+    const r = root.getBoundingClientRect();
+    const y = where === "center" ? r.top + scrollY - (innerHeight - r.height) / 2 : r.top + scrollY - 88;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  };
   function inView() {
     const r = root.getBoundingClientRect();
     return r.top > -40 && r.bottom < innerHeight + 140;
@@ -149,7 +155,7 @@ menu.querySelectorAll("a").forEach((a) =>
   function expand() {
     if (expanded) return;
     if (desk.matches && !inView()) { // veio do menu com a página rolada: primeiro rola, depois abre
-      root.scrollIntoView({ behavior: "smooth", block: "center" });
+      scrollToCard("center");
       setTimeout(expand, 550);
       return;
     }
@@ -159,7 +165,8 @@ menu.querySelectorAll("a").forEach((a) =>
     if (!desk.matches) { // celular: abre no lugar
       hero.classList.add("is-expanded");
       root.classList.add("is-expanded", "is-open");
-      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      hero.scrollTop = 0;
+      scrollToCard("start");
       return;
     }
     // 1) congela medidas (colunas em px, largura do texto, altura da caixa) e faz o conteúdo sumir
