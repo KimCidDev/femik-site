@@ -123,83 +123,94 @@ menu.querySelectorAll("a").forEach((a) =>
   const closeBtn = root.querySelector(".svc-close");
   const inner = hero.querySelector(".hero-inner");
   const box = root.querySelector(".slides");
-  const T = 750; // mesma duração da transição de colunas no CSS
-  let cols = null, baseH = 0, tid;
-  const fitHeight = () => { // anima a altura até o tamanho do conteúdo
-    const h0 = box.offsetHeight;
-    box.style.height = "auto";
-    const h1 = box.offsetHeight;
-    box.style.height = h0 + "px";
-    box.offsetHeight;
-    box.style.height = h1 + "px";
+  const FADE = 200, GROW = 600; // ms: conteúdo some · caixa cresce
+  const EASE = "cubic-bezier(.65,0,.35,1)";
+  let geo = null, tid = [];
+  const later = (ms, fn) => tid.push(setTimeout(fn, ms));
+  const stop = () => { tid.forEach(clearTimeout); tid = []; };
+  const clip = (left, ms) => {
+    box.style.transition = ms ? `clip-path ${ms}ms ${EASE}` : "none";
+    box.style.clipPath = `inset(0 0 0 ${left}px round 28px)`;
   };
+  function inView() {
+    const r = root.getBoundingClientRect();
+    return r.top > -40 && r.bottom < innerHeight + 140;
+  }
   function expand() {
-    const show = () => { // rola só se o quadro não estiver inteiro na tela
-      const r = root.getBoundingClientRect();
-      if (r.top < 80 || r.bottom > innerHeight) root.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-    if (expanded) { show(); return; }
+    if (expanded) return;
+    if (desk.matches && !inView()) { // veio do menu com a página rolada: primeiro rola, depois abre
+      root.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(expand, 550);
+      return;
+    }
     expanded = true;
     clearInterval(timer);
-    clearTimeout(tid);
-    show();
+    stop();
     if (!desk.matches) { // celular: abre no lugar
       hero.classList.add("is-expanded");
       root.classList.add("is-expanded", "is-open");
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    // 1) congela medidas: colunas em px, texto da esquerda com largura fixa, altura do quadro travada
+    // 1) congela medidas (colunas em px, largura do texto, altura da caixa) e faz o conteúdo sumir
     const cs = getComputedStyle(inner);
     const [a, b] = cs.gridTemplateColumns.split(" ").map(parseFloat);
-    cols = { a, b, gap: parseFloat(cs.columnGap), total: inner.clientWidth };
+    geo = { a, b, gap: parseFloat(cs.columnGap), total: inner.clientWidth, h: box.offsetHeight };
+    geo.dx = root.getBoundingClientRect().left - inner.getBoundingClientRect().left;
     copy.style.width = a + "px";
-    baseH = box.offsetHeight;
-    box.style.height = baseH + "px";
-    inner.style.transition = "none";
+    box.style.height = geo.h + "px";
     inner.style.gridTemplateColumns = `${a}px ${b}px`;
-    inner.style.columnGap = cols.gap + "px";
-    inner.offsetWidth;
-    inner.style.transition = "";
-    // 2) o texto, os botões e as setas somem enquanto o quadro desliza para a esquerda (mesma altura)
+    inner.style.columnGap = geo.gap + "px";
     hero.classList.add("is-expanded");
-    root.classList.add("is-expanded");
-    inner.style.gridTemplateColumns = `0px ${cols.total}px`;
-    inner.style.columnGap = "0px";
-    // 3) com a largura final, entram os detalhes e as setas voltam
-    tid = setTimeout(() => {
+    root.classList.add("is-expanded", "is-morph");
+    // 2) troca o layout por trás de um recorte do mesmo tamanho da caixa antiga e abre o recorte para a esquerda
+    later(FADE, () => {
+      inner.style.gridTemplateColumns = `0px ${geo.total}px`;
+      inner.style.columnGap = "0px";
       root.classList.add("is-open");
-      fitHeight();
+      clip(geo.dx, 0);
+      box.offsetWidth;
+      clip(0, GROW);
+    });
+    // 3) caixa no tamanho final: entra o conteúdo detalhado, as setas e o ✕
+    later(FADE + GROW, () => {
+      box.style.clipPath = "";
+      box.style.transition = "";
+      root.classList.remove("is-morph");
       closeBtn.focus({ preventScroll: true });
-      tid = setTimeout(() => { if (expanded) box.style.height = ""; }, 500); // depois segue o conteúdo de cada serviço
-    }, T);
+    });
   }
   function collapse() {
     if (!expanded) return;
     expanded = false;
-    clearTimeout(tid);
-    if (!desk.matches || !cols) {
+    stop();
+    if (!desk.matches || !geo) {
       hero.classList.remove("is-expanded");
-      root.classList.remove("is-expanded", "is-open");
+      root.classList.remove("is-expanded", "is-open", "is-morph");
       restart();
       return;
     }
-    // 1) tira os detalhes mantendo a altura e volta à altura original
-    box.style.height = box.offsetHeight + "px";
-    root.classList.remove("is-open");
-    box.offsetHeight;
-    box.style.height = baseH + "px";
-    // 2) o quadro volta para a direita; texto e botões reaparecem
-    inner.style.gridTemplateColumns = `${cols.a}px ${cols.b}px`;
-    inner.style.columnGap = cols.gap + "px";
-    hero.classList.remove("is-expanded");
-    root.classList.remove("is-expanded");
-    tid = setTimeout(() => { // 3) devolve tudo ao CSS normal
+    // 1) o conteúdo detalhado some
+    root.classList.add("is-morph");
+    // 2) a caixa encolhe para a direita até o tamanho original (mesma altura)
+    later(FADE, () => { clip(0, 0); box.offsetWidth; clip(geo.dx, GROW); });
+    // 3) volta o layout dividido (idêntico ao recorte) e o texto, os botões e as setas reaparecem
+    later(FADE + GROW, () => {
+      root.classList.remove("is-open");
+      inner.style.gridTemplateColumns = `${geo.a}px ${geo.b}px`;
+      inner.style.columnGap = geo.gap + "px";
+      box.style.clipPath = "";
+      box.style.transition = "";
+      hero.classList.remove("is-expanded");
+      root.classList.remove("is-expanded", "is-morph");
+    });
+    later(FADE + GROW + 500, () => { // devolve tudo ao CSS normal
       inner.style.gridTemplateColumns = "";
       inner.style.columnGap = "";
       copy.style.width = "";
       box.style.height = "";
       restart();
-    }, T);
+    });
   }
   document.querySelectorAll('a[href="#services"]').forEach((a) =>
     a.addEventListener("click", (e) => { e.preventDefault(); expand(); })
