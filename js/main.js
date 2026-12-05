@@ -59,7 +59,17 @@ document.getElementById("contact-form")?.addEventListener("submit", (e) => {
 const nav = document.querySelector(".nav");
 const menu = document.getElementById("menu");
 const toggle = document.querySelector(".nav-toggle");
-const onScroll = () => nav.classList.toggle("scrolled", (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) > 4);
+// transparente só na posição inicial; ao rolar, o fundo escuro volta.
+// Um marcador de 8 px no topo da página avisa (IntersectionObserver é confiável no iPhone, inclusive no "embalo" da rolagem);
+// o evento de scroll fica como reforço.
+const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 4;
+const setTop = (v) => nav.classList.toggle("at-top", v);
+const sentinel = document.createElement("div");
+sentinel.className = "top-sentinel";
+sentinel.setAttribute("aria-hidden", "true");
+document.body.prepend(sentinel);
+if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => setTop(e.isIntersecting && atTop())).observe(sentinel);
+const onScroll = () => setTop(atTop());
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 toggle.addEventListener("click", () => {
