@@ -10,7 +10,7 @@ const CONFIG = {
   // No 1º envio, o FormSubmit manda um e-mail de ATIVAÇÃO para kim@femik.ca — é preciso clicar nele uma vez.
   endpoint: "https://formsubmit.co/ajax/kim@femik.ca",
   cc: "isabel@femik.ca,felipe@femik.ca",
-  fallbackEmail: "kim@femik.ca",
+  fallbackEmail: "contato@femik.ca",
   secondsPerScreen: 22, // estimativa de tempo restante
 };
 
