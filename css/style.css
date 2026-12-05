@@ -357,9 +357,9 @@ section { position: relative; padding: 110px 0; }
   .nav-links {
     position: fixed; top: 72px; left: 0; right: 0; flex-direction: column; gap: 22px; padding: 30px 20px 36px;
     background: rgba(7, 6, 15, 0.97); border-bottom: 1px solid var(--line);
-    transform: translateY(-120%); transition: transform 0.35s ease;
+    transform: translateY(calc(-100% - 72px)); visibility: hidden; transition: transform 0.35s ease, visibility 0s linear 0.35s;
   }
-  .nav-links.open { transform: none; }
+  .nav-links.open { transform: none; visibility: visible; transition: transform 0.35s ease; }
   .nav.menu-open .nav-toggle span:first-child { transform: translateY(4.5px) rotate(45deg); }
   .nav.menu-open .nav-toggle span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
 }
