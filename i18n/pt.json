@@ -34,7 +34,12 @@
     "role": "carrossel",
     "aria": "Serviços da Femik",
     "prev": "Serviço anterior",
-    "next": "Próximo serviço"
+    "next": "Próximo serviço",
+    "ideal": "Ideal para",
+    "deliver": "O que entregamos",
+    "how": "Como trabalhamos",
+    "moreCta": "Quero isso na minha empresa",
+    "close": "Fechar detalhes dos serviços"
   },
   "s1": {
     "tag": "01 · Sites",
@@ -42,7 +47,16 @@
     "text": "Rápidos, bonitos no celular e pensados para transformar visitas em contatos. Seu posicionamento claro desde a primeira tela.",
     "b1": "Design sob medida",
     "b2": "SEO e velocidade",
-    "b3": "Integração com WhatsApp"
+    "b3": "Integração com WhatsApp",
+    "ideal": "Empresas que precisam ser encontradas no Google e transformar visitas em contatos.",
+    "d1": "Site responsivo e rápido no celular",
+    "d2": "Textos e estrutura pensados para conversão",
+    "d3": "SEO técnico: títulos, sitemap e Search Console",
+    "d4": "Botão e mensagens prontas de WhatsApp",
+    "d5": "Versões em mais de um idioma, se precisar",
+    "h1": "Raio-X do negócio e do público",
+    "h2": "Protótipo navegável para você aprovar",
+    "h3": "Publicação, medição e ajustes"
   },
   "s2": {
     "tag": "02 · Sistemas web",
@@ -50,7 +64,16 @@
     "text": "Área do cliente, catálogo, agendamentos, painéis internos: ferramentas web sob medida para a rotina da sua empresa.",
     "b1": "Acesso por login",
     "b2": "Painéis administrativos",
-    "b3": "Escala conforme o negócio cresce"
+    "b3": "Escala conforme o negócio cresce",
+    "ideal": "Rotinas que hoje vivem em planilhas, e-mails e mensagens soltas.",
+    "d1": "Área do cliente com login",
+    "d2": "Catálogos, agendamentos e pedidos",
+    "d3": "Painel administrativo para a equipe",
+    "d4": "Permissões por pessoa",
+    "d5": "Backup e histórico de alterações",
+    "h1": "Mapeamos o processo como ele é hoje",
+    "h2": "Entregamos por partes, começando pelo que mais trava",
+    "h3": "Treinamos a equipe e acompanhamos o uso"
   },
   "s3": {
     "tag": "03 · Automação",
@@ -58,7 +81,16 @@
     "text": "Formulários que viram propostas, pedidos que avisam a equipe, relatórios que chegam prontos. Menos tarefa repetida, mais tempo para vender.",
     "b1": "Integração entre ferramentas",
     "b2": "Atendimento e CRM",
-    "b3": "Alertas e rotinas automáticas"
+    "b3": "Alertas e rotinas automáticas",
+    "ideal": "Equipes que repetem as mesmas tarefas toda semana.",
+    "d1": "Formulários que geram propostas e avisos",
+    "d2": "Integração entre site, e-mail, WhatsApp e planilhas",
+    "d3": "Lembretes automáticos de follow-up",
+    "d4": "Relatórios que chegam prontos",
+    "d5": "Leads organizados num CRM",
+    "h1": "Listamos as tarefas repetidas e o tempo que tomam",
+    "h2": "Automatizamos primeiro o que mais economiza tempo",
+    "h3": "Medimos as horas devolvidas à equipe"
   },
   "s4": {
     "tag": "04 · Dados",
@@ -66,7 +98,16 @@
     "text": "Vendas, marketing e operação num só painel. Indicadores claros para decidir com base em números, não em achismo.",
     "b1": "Dashboards em tempo real",
     "b2": "Indicadores do seu setor",
-    "b3": "Relatórios mensais"
+    "b3": "Relatórios mensais",
+    "ideal": "Quem decide no feeling e quer decidir com números.",
+    "d1": "Painel único de vendas, marketing e operação",
+    "d2": "Indicadores definidos com você",
+    "d3": "Conexão com as ferramentas que você já usa",
+    "d4": "Relatório mensal com a leitura dos números",
+    "d5": "Alertas quando um indicador sai do normal",
+    "h1": "Escolhemos as perguntas que os números devem responder",
+    "h2": "Organizamos e conectamos os dados",
+    "h3": "Revisamos o painel com você todo mês"
   },
   "s5": {
     "tag": "05 · Mídias digitais",
@@ -74,7 +115,16 @@
     "text": "Redes sociais, anúncios e conteúdo alinhados ao seu posicionamento — e medidos no mesmo painel dos seus resultados.",
     "b1": "Estratégia e calendário",
     "b2": "Anúncios pagos",
-    "b3": "Identidade visual"
+    "b3": "Identidade visual",
+    "ideal": "Marcas que postam sem estratégia ou sem saber o que dá resultado.",
+    "d1": "Estratégia de conteúdo e calendário",
+    "d2": "Criação de posts e peças",
+    "d3": "Gestão de anúncios pagos",
+    "d4": "Identidade visual coerente",
+    "d5": "Resultados medidos no mesmo painel do negócio",
+    "h1": "Definimos posicionamento e público",
+    "h2": "Produzimos e publicamos com calendário",
+    "h3": "Ajustamos pelo que os números mostram"
   },
   "about": {
     "eyebrow": "Quem somos",

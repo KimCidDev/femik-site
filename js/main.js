@@ -109,10 +109,47 @@ menu.querySelectorAll("a").forEach((a) =>
       d.setAttribute("aria-selected", n === i);
     });
   }
+  let expanded = false;
   function restart() {
     clearInterval(timer);
+    if (expanded) return; // aberto para leitura: sem troca automática
     timer = setInterval(() => go(i + 1), 5200);
   }
+
+  // "Ver serviços": o quadro desliza para a esquerda e mostra mais detalhes
+  const hero = document.querySelector(".hero");
+  const copy = hero.querySelector(".hero-copy");
+  const desk = matchMedia("(min-width: 961px)");
+  const closeBtn = root.querySelector(".svc-close");
+  let unfreeze;
+  function expand() {
+    if (expanded) { root.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    expanded = true;
+    clearInterval(timer);
+    clearTimeout(unfreeze);
+    if (desk.matches) copy.style.width = copy.getBoundingClientRect().width + "px"; // o texto não se espreme enquanto some
+    hero.classList.add("is-expanded");
+    root.classList.add("is-expanded");
+    root.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => closeBtn.focus({ preventScroll: true }), 400);
+  }
+  function collapse() {
+    if (!expanded) return;
+    expanded = false;
+    hero.classList.remove("is-expanded");
+    root.classList.remove("is-expanded");
+    unfreeze = setTimeout(() => (copy.style.width = ""), 800);
+    restart();
+  }
+  document.querySelectorAll('a[href="#services"]').forEach((a) =>
+    a.addEventListener("click", (e) => { e.preventDefault(); expand(); })
+  );
+  closeBtn.addEventListener("click", () => {
+    collapse();
+    hero.querySelector('.hero-cta a[href="#services"]')?.focus({ preventScroll: true });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") collapse(); });
+  desk.addEventListener("change", collapse); // mudou de celular para desktop (ou o contrário): volta ao normal
 
   root.querySelector(".next").addEventListener("click", () => { go(i + 1); restart(); });
   root.querySelector(".prev").addEventListener("click", () => { go(i - 1); restart(); });

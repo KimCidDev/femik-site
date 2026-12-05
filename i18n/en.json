@@ -34,7 +34,12 @@
     "role": "carousel",
     "aria": "Femik services",
     "prev": "Previous service",
-    "next": "Next service"
+    "next": "Next service",
+    "ideal": "Ideal for",
+    "deliver": "What we deliver",
+    "how": "How we work",
+    "moreCta": "I want this for my business",
+    "close": "Close service details"
   },
   "s1": {
     "tag": "01 · Websites",
@@ -42,7 +47,16 @@
     "text": "Fast, great on mobile and built to turn visits into leads. Your positioning is clear from the very first screen.",
     "b1": "Custom design",
     "b2": "SEO and speed",
-    "b3": "WhatsApp integration"
+    "b3": "WhatsApp integration",
+    "ideal": "Businesses that need to be found on Google and turn visits into leads.",
+    "d1": "Responsive website, fast on mobile",
+    "d2": "Copy and structure built for conversion",
+    "d3": "Technical SEO: titles, sitemap and Search Console",
+    "d4": "WhatsApp button with ready-made messages",
+    "d5": "Versions in more than one language, if needed",
+    "h1": "Digital X-ray of your business and audience",
+    "h2": "Clickable prototype for your approval",
+    "h3": "Launch, measurement and fine-tuning"
   },
   "s2": {
     "tag": "02 · Web apps",
@@ -50,7 +64,16 @@
     "text": "Client areas, catalogs, booking, internal dashboards: custom web tools built around how your business actually runs.",
     "b1": "Secure login access",
     "b2": "Admin panels",
-    "b3": "Scales as your business grows"
+    "b3": "Scales as your business grows",
+    "ideal": "Routines that live in spreadsheets, emails and scattered messages today.",
+    "d1": "Client area with login",
+    "d2": "Catalogs, bookings and orders",
+    "d3": "Admin dashboard for your team",
+    "d4": "Per-person permissions",
+    "d5": "Backups and change history",
+    "h1": "We map the process as it is today",
+    "h2": "We deliver in parts, starting with the biggest bottleneck",
+    "h3": "We train your team and follow up on usage"
   },
   "s3": {
     "tag": "03 · Automation",
@@ -58,7 +81,16 @@
     "text": "Forms that become proposals, orders that alert your team, reports that arrive ready to read. Less repetitive work, more time to sell.",
     "b1": "Tool-to-tool integrations",
     "b2": "Customer service and CRM",
-    "b3": "Automatic alerts and routines"
+    "b3": "Automatic alerts and routines",
+    "ideal": "Teams that repeat the same tasks every week.",
+    "d1": "Forms that generate proposals and alerts",
+    "d2": "Your website, email, WhatsApp and spreadsheets connected",
+    "d3": "Automatic follow-up reminders",
+    "d4": "Reports that arrive ready",
+    "d5": "Leads organized in a CRM",
+    "h1": "We list the repeated tasks and the time they take",
+    "h2": "We automate first what saves the most time",
+    "h3": "We measure the hours given back to your team"
   },
   "s4": {
     "tag": "04 · Data",
@@ -66,7 +98,16 @@
     "text": "Sales, marketing and operations in one dashboard. Clear metrics so you decide based on numbers, not guesswork.",
     "b1": "Real-time dashboards",
     "b2": "Metrics for your industry",
-    "b3": "Monthly reports"
+    "b3": "Monthly reports",
+    "ideal": "Owners who decide on gut feeling and want to decide with numbers.",
+    "d1": "One dashboard for sales, marketing and operations",
+    "d2": "Metrics defined with you",
+    "d3": "Connected to the tools you already use",
+    "d4": "Monthly report with a reading of the numbers",
+    "d5": "Alerts when a metric goes off track",
+    "h1": "We pick the questions the numbers must answer",
+    "h2": "We organize and connect the data",
+    "h3": "We review the dashboard with you every month"
   },
   "s5": {
     "tag": "05 · Digital media",
@@ -74,7 +115,16 @@
     "text": "Social media, ads and content aligned with your positioning — and measured in the same dashboard as your results.",
     "b1": "Strategy and content calendar",
     "b2": "Paid ads",
-    "b3": "Visual identity"
+    "b3": "Visual identity",
+    "ideal": "Brands that post without a strategy, or without knowing what works.",
+    "d1": "Content strategy and calendar",
+    "d2": "Post and creative production",
+    "d3": "Paid ads management",
+    "d4": "Consistent visual identity",
+    "d5": "Results measured on the same dashboard as your business",
+    "h1": "We define positioning and audience",
+    "h2": "We produce and publish on a calendar",
+    "h3": "We adjust based on what the numbers show"
   },
   "about": {
     "eyebrow": "About us",
