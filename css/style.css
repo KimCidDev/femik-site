@@ -274,7 +274,7 @@ section { position: relative; padding: 110px 0; }
 .team-card:nth-child(2) { --tilt: 2.5deg; }
 .team-card:nth-child(3) { --tilt: -1.5deg; }
 .polaroid {
-  display: block; width: 100%; padding: 12px 12px 0; border: 0; border-radius: 4px; cursor: pointer;
+  display: block; width: 100%; padding: 12px 12px 0; border: 0; border-radius: 4px; cursor: default;
   background: #f6f3ec; box-shadow: 0 26px 48px -20px #000, 0 2px 8px rgba(0,0,0,.35);
   transform: rotate(var(--tilt)); transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s;
   -webkit-tap-highlight-color: transparent; user-select: none;
@@ -308,6 +308,7 @@ section { position: relative; padding: 110px 0; }
   .is-stack .team-card.dragging, .is-stack .team-card.dragging .polaroid { transition: none; }
   .is-stack .team-card:not([data-pos="0"]) .polaroid { pointer-events: none; }
   .is-stack .team-info { display: none; }
+  .is-stack .polaroid { cursor: pointer; }
   .team.is-stacked .team-detail { display: block; min-height: 176px; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease; }
   .team.is-stacked .team-detail.show { opacity: 1; transform: none; }
   .team.is-stacked .team-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 18px; }

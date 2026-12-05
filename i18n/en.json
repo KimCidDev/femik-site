@@ -152,30 +152,30 @@
     "title": "Who's on the other side.",
     "intro": "Three people in three countries — Canada, Brazil and Spain — working in English, Portuguese and Spanish.",
     "hintMob": "Swipe sideways to meet the next one",
-    "hintDesk": "Click a photo to highlight it",
+    "hintDesk": "Hover over a photo to highlight it",
     "prev": "Previous",
     "next": "Next",
     "kim": {
       "name": "Kim Cid",
-      "cap": "Kim · Calgary",
+      "cap": "Kim · Canada",
       "role": "Projects and technology",
-      "place": "Calgary, Canada",
+      "place": "Canada",
       "alt": "Portrait of Kim Cid",
       "bio": "Runs projects from start to finish: plans them, builds the websites and systems, and makes sure each delivery connects to the last."
     },
     "isabel": {
       "name": "Isabel Miranda",
-      "cap": "Isabel · Vitória da Conquista",
+      "cap": "Isabel · Brazil",
       "role": "Client relations and sales",
-      "place": "Vitória da Conquista, Brazil",
+      "place": "Brazil",
       "alt": "Portrait of Isabel Miranda",
       "bio": "The first person you'll meet. She learns your business, follows every step and makes sure no question goes unanswered."
     },
     "felipe": {
       "name": "Felipe Vidal",
-      "cap": "Felipe · Caudete",
+      "cap": "Felipe · Spain",
       "role": "Data and analytics",
-      "place": "Caudete, Spain",
+      "place": "Spain",
       "alt": "Portrait of Felipe Vidal",
       "bio": "Turns scattered numbers into decisions: organizes your data, builds dashboards and shows what's working."
     }

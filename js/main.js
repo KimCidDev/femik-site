@@ -255,7 +255,7 @@ document.getElementById("ano").textContent = new Date().getFullYear();
 
   const clearFocus = () => {
     grid.classList.remove("has-focus");
-    cards.forEach((c) => { c.classList.remove("is-focus"); c.querySelector(".polaroid").setAttribute("aria-pressed", "false"); });
+    cards.forEach((c) => c.classList.remove("is-focus"));
   };
 
   function layout() {
@@ -345,22 +345,26 @@ document.getElementById("ano").textContent = new Date().getFullYear();
   grid.addEventListener("pointerup", endDrag);
   grid.addEventListener("pointercancel", endDrag);
 
-  // clique: no celular passa para o próximo; no desktop destaca a foto
+  // celular: tocar na foto da frente passa para a próxima
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".team-card");
-    if (!card || grid.dataset.justDragged) return;
-    if (mq.matches) { if (card === order[0] && e.target.closest(".polaroid")) next(-1); return; }
-    const was = card.classList.contains("is-focus");
-    clearFocus();
-    if (!was) {
-      grid.classList.add("has-focus");
-      card.classList.add("is-focus");
-      card.querySelector(".polaroid").setAttribute("aria-pressed", "true");
-    }
+    if (!card || grid.dataset.justDragged || !mq.matches) return;
+    if (card === order[0] && e.target.closest(".polaroid")) next(-1);
   });
-  document.addEventListener("click", (e) => { if (!mq.matches && !e.target.closest(".team-grid")) clearFocus(); });
+  // desktop: passar o mouse (ou o foco do teclado) destaca a foto
+  const focusCard = (card) => {
+    if (mq.matches) return;
+    clearFocus();
+    grid.classList.add("has-focus");
+    card.classList.add("is-focus");
+  };
+  cards.forEach((c) => {
+    c.addEventListener("mouseenter", () => focusCard(c));
+    c.addEventListener("focusin", () => focusCard(c));
+  });
+  grid.addEventListener("mouseleave", clearFocus);
+  grid.addEventListener("focusout", (e) => { if (!grid.contains(e.relatedTarget)) clearFocus(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") clearFocus();
     if (mq.matches && sec.contains(document.activeElement)) {
       if (e.key === "ArrowRight") next(-1);
       if (e.key === "ArrowLeft") prev();

@@ -14,7 +14,7 @@ tudo integrado num único método.
 1. Loading rápido com o logo em 3D (Three.js; se o WebGL falhar, mostra o logo em SVG)
 2. Hero com carrossel de serviços (autoplay, setas, pontos e gesto de arrastar no celular)
 3. Quem somos, com infográfico do Método Femik (Diagnóstico → Presença → Automação → Dados)
-4. O time: polaroides em ordem aleatória a cada carregamento. No desktop, o clique destaca uma foto (+5%) e deixa as outras cinzas e desfocadas; no celular, pilha de polaroides para deslizar de lado
+4. O time: polaroides em ordem aleatória a cada carregamento. No desktop, passar o mouse destaca uma foto (+5%) e deixa as outras cinzas e desfocadas; no celular, pilha de polaroides para deslizar de lado
 5. Depoimentos (**exemplos** — trocar por relatos reais antes da versão final)
 6. Conecte-se conosco: convite ao Raio-X digital (briefing em /form) + WhatsApp e e-mail + botão flutuante
 
