@@ -196,6 +196,63 @@
       </div>
     </section>
 
+    <!-- ============ O TIME ============ -->
+    <section class="team" id="team">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">{{team.eyebrow}}</p>
+          <h2>{{team.title}}</h2>
+          <p>{{team.intro}}</p>
+        </div>
+        <div class="team-grid reveal">
+          <article class="team-card" data-member="kim">
+            <button class="polaroid" type="button" aria-pressed="false" aria-label="{{team.kim.name}}">
+              <img src="{{@root}}assets/team/kim.jpg" alt="{{team.kim.alt}}" width="640" height="800" loading="lazy" decoding="async" draggable="false" />
+              <span class="polaroid-cap">{{team.kim.cap}}</span>
+            </button>
+            <div class="team-info">
+              <h3>{{team.kim.name}}</h3>
+              <p class="team-role">{{team.kim.role}}</p>
+              <p class="team-place">{{team.kim.place}}</p>
+              <p class="team-bio">{{team.kim.bio}}</p>
+            </div>
+          </article>
+          <article class="team-card" data-member="isabel">
+            <button class="polaroid" type="button" aria-pressed="false" aria-label="{{team.isabel.name}}">
+              <img src="{{@root}}assets/team/isabel.jpg" alt="{{team.isabel.alt}}" width="640" height="800" loading="lazy" decoding="async" draggable="false" />
+              <span class="polaroid-cap">{{team.isabel.cap}}</span>
+            </button>
+            <div class="team-info">
+              <h3>{{team.isabel.name}}</h3>
+              <p class="team-role">{{team.isabel.role}}</p>
+              <p class="team-place">{{team.isabel.place}}</p>
+              <p class="team-bio">{{team.isabel.bio}}</p>
+            </div>
+          </article>
+          <article class="team-card" data-member="felipe">
+            <button class="polaroid" type="button" aria-pressed="false" aria-label="{{team.felipe.name}}">
+              <img src="{{@root}}assets/team/felipe.jpg" alt="{{team.felipe.alt}}" width="640" height="800" loading="lazy" decoding="async" draggable="false" />
+              <span class="polaroid-cap">{{team.felipe.cap}}</span>
+            </button>
+            <div class="team-info">
+              <h3>{{team.felipe.name}}</h3>
+              <p class="team-role">{{team.felipe.role}}</p>
+              <p class="team-place">{{team.felipe.place}}</p>
+              <p class="team-bio">{{team.felipe.bio}}</p>
+            </div>
+          </article>
+        </div>
+        <div class="team-detail" aria-live="polite"></div>
+        <div class="team-nav">
+          <button type="button" class="team-prev" aria-label="{{team.prev}}">&#8249;</button>
+          <div class="team-dots" aria-hidden="true"></div>
+          <button type="button" class="team-next" aria-label="{{team.next}}">&#8250;</button>
+        </div>
+        <p class="team-hint team-hint-mob">{{team.hintMob}}</p>
+        <p class="team-hint team-hint-desk">{{team.hintDesk}}</p>
+      </div>
+    </section>
+
     <!-- ============ DEPOIMENTOS ============ -->
     <section class="testimonials" id="in-practice">
       <div class="wrap">

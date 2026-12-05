@@ -146,5 +146,38 @@
     "href": "form/?lang=pt",
     "note": "Ainda não tem seu código de acesso?",
     "noteLink": "Peça pelo WhatsApp"
+  },
+  "team": {
+    "eyebrow": "O time",
+    "title": "Quem está do outro lado.",
+    "intro": "Três pessoas em três países — Canadá, Brasil e Espanha — atendendo em português, inglês e espanhol.",
+    "hintMob": "Deslize para o lado para conhecer o próximo",
+    "hintDesk": "Clique numa foto para destacar",
+    "prev": "Anterior",
+    "next": "Próximo",
+    "kim": {
+      "name": "Kim Cid",
+      "cap": "Kim · Calgary",
+      "role": "Projetos e tecnologia",
+      "place": "Calgary, Canadá",
+      "alt": "Retrato de Kim Cid",
+      "bio": "Cuida dos projetos do início ao fim: planeja, constrói os sites e sistemas e garante que cada entrega conversa com a anterior."
+    },
+    "isabel": {
+      "name": "Isabel Miranda",
+      "cap": "Isabel · Vitória da Conquista",
+      "role": "Relacionamento e comercial",
+      "place": "Vitória da Conquista, Brasil",
+      "alt": "Retrato de Isabel Miranda",
+      "bio": "É quem você conhece primeiro. Entende o seu negócio, acompanha cada etapa e garante que nenhuma pergunta fica sem resposta."
+    },
+    "felipe": {
+      "name": "Felipe Vidal",
+      "cap": "Felipe · Caudete",
+      "role": "Dados e análise",
+      "place": "Caudete, Espanha",
+      "alt": "Retrato de Felipe Vidal",
+      "bio": "Transforma números soltos em decisões: organiza seus dados, monta painéis e mostra o que está funcionando."
+    }
   }
 }

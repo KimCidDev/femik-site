@@ -228,3 +228,146 @@ document.getElementById("ano").textContent = new Date().getFullYear();
   if (document.body.classList.contains("is-loading")) window.addEventListener("femik:loaded", show, { once: true });
   else show();
 })();
+
+/* ---- O time: ordem aleatória, pilha de polaroides (celular) e destaque (desktop) ---- */
+(() => {
+  const sec = document.getElementById("team");
+  if (!sec) return;
+  const grid = sec.querySelector(".team-grid");
+  const detail = sec.querySelector(".team-detail");
+  const dots = sec.querySelector(".team-dots");
+  const mq = matchMedia("(max-width: 760px)");
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const sideTilt = () => (Math.random() < 0.5 ? -1 : 1) * rnd(4, 10);
+
+  // ordem aleatória a cada carregamento
+  const cards = [...grid.querySelectorAll(".team-card")];
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  cards.forEach((c) => grid.appendChild(c));
+  cards.forEach(() => dots.appendChild(document.createElement("span")));
+
+  const deskTilt = new Map(cards.map((c, i) => [c, [-4, 2.5, -1.5][i % 3] + rnd(-1, 1)]));
+  let order = cards.slice(); // order[0] = foto da frente
+  const tilt = new Map(order.map((c, i) => [c, i ? sideTilt() : rnd(-2, 2)]));
+
+  const clearFocus = () => {
+    grid.classList.remove("has-focus");
+    cards.forEach((c) => { c.classList.remove("is-focus"); c.querySelector(".polaroid").setAttribute("aria-pressed", "false"); });
+  };
+
+  function layout() {
+    const stack = mq.matches;
+    sec.classList.toggle("is-stacked", stack);
+    grid.classList.toggle("is-stack", stack);
+    if (!stack) {
+      cards.forEach((c) => {
+        c.style.zIndex = ""; c.removeAttribute("data-pos"); c.removeAttribute("aria-hidden");
+        c.style.setProperty("--x", "0px"); c.style.setProperty("--y", "0px");
+        c.style.setProperty("--tilt", deskTilt.get(c) + "deg");
+      });
+      return;
+    }
+    clearFocus();
+    order.forEach((c, i) => {
+      const t = tilt.get(c);
+      c.dataset.pos = i;
+      c.style.zIndex = 10 - i;
+      c.style.setProperty("--tilt", t + "deg");
+      c.style.setProperty("--x", i ? (t > 0 ? 12 : -12) + "px" : "0px");
+      c.style.setProperty("--y", i * 5 + "px");
+      c.setAttribute("aria-hidden", i ? "true" : "false");
+    });
+    detail.classList.remove("show");
+    detail.innerHTML = order[0].querySelector(".team-info").innerHTML;
+    requestAnimationFrame(() => requestAnimationFrame(() => detail.classList.add("show")));
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", cards[i] === order[0]));
+  }
+
+  // joga a foto da frente para o lado e ela vai para baixo da pilha
+  let busy = false;
+  function next(dir = -1) {
+    if (busy) return;
+    busy = true;
+    const top = order[0];
+    top.style.setProperty("--x", dir * 130 + "%");
+    top.style.setProperty("--tilt", dir * 18 + "deg");
+    setTimeout(() => {
+      order.push(order.shift());
+      tilt.set(top, sideTilt());
+      tilt.set(order[0], rnd(-2, 2));
+      layout();
+      busy = false;
+    }, 320);
+  }
+  function prev() {
+    if (busy) return;
+    order.unshift(order.pop());
+    tilt.set(order[1], sideTilt());
+    tilt.set(order[0], rnd(-2, 2));
+    layout();
+  }
+
+  // arrastar para o lado (celular)
+  let drag = null;
+  grid.addEventListener("pointerdown", (e) => {
+    if (!mq.matches || busy) return;
+    const card = e.target.closest(".team-card");
+    if (!card || card !== order[0]) return;
+    drag = { card, x0: e.clientX, y0: e.clientY, dx: 0, moved: false, id: e.pointerId };
+  });
+  grid.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x0;
+    if (!drag.moved) {
+      if (Math.abs(e.clientY - drag.y0) > Math.abs(drag.dx) && Math.abs(e.clientY - drag.y0) > 8) { drag = null; return; } // rolagem vertical
+      if (Math.abs(drag.dx) < 6) return;
+      drag.moved = true;
+      drag.card.classList.add("dragging");
+      grid.setPointerCapture(e.pointerId);
+    }
+    drag.card.style.setProperty("--x", drag.dx + "px");
+    drag.card.style.setProperty("--tilt", tilt.get(drag.card) + drag.dx / 16 + "deg");
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { card, dx, moved } = drag;
+    drag = null;
+    card.classList.remove("dragging");
+    if (!moved) return;
+    grid.dataset.justDragged = "1";
+    setTimeout(() => delete grid.dataset.justDragged, 60);
+    if (Math.abs(dx) > 70) next(dx < 0 ? -1 : 1);
+    else layout();
+  };
+  grid.addEventListener("pointerup", endDrag);
+  grid.addEventListener("pointercancel", endDrag);
+
+  // clique: no celular passa para o próximo; no desktop destaca a foto
+  grid.addEventListener("click", (e) => {
+    const card = e.target.closest(".team-card");
+    if (!card || grid.dataset.justDragged) return;
+    if (mq.matches) { if (card === order[0] && e.target.closest(".polaroid")) next(-1); return; }
+    const was = card.classList.contains("is-focus");
+    clearFocus();
+    if (!was) {
+      grid.classList.add("has-focus");
+      card.classList.add("is-focus");
+      card.querySelector(".polaroid").setAttribute("aria-pressed", "true");
+    }
+  });
+  document.addEventListener("click", (e) => { if (!mq.matches && !e.target.closest(".team-grid")) clearFocus(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") clearFocus();
+    if (mq.matches && sec.contains(document.activeElement)) {
+      if (e.key === "ArrowRight") next(-1);
+      if (e.key === "ArrowLeft") prev();
+    }
+  });
+  sec.querySelector(".team-next").addEventListener("click", () => next(-1));
+  sec.querySelector(".team-prev").addEventListener("click", prev);
+  mq.addEventListener("change", layout);
+  layout();
+})();
