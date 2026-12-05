@@ -59,7 +59,7 @@ document.getElementById("contact-form")?.addEventListener("submit", (e) => {
 const nav = document.querySelector(".nav");
 const menu = document.getElementById("menu");
 const toggle = document.querySelector(".nav-toggle");
-const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 20);
+const onScroll = () => nav.classList.toggle("scrolled", (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) > 4);
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 toggle.addEventListener("click", () => {
