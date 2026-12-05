@@ -601,9 +601,10 @@ function answerPT(q, a) {
   if (q.type === "text") return a.trim() || "—";
   if (q.type === "single") return a.v ? (a.v === "other" ? `Outro: ${a.other || "—"}` : lab(q.options, a.v)) : "—";
   if (q.type === "multi") {
-    if (!a.v || !a.v.length) return "—";
+    const ex = a.extra && a.extra.trim() ? `${(q.extra && q.extra.report) || "Evitar"}: ${a.extra.trim()}` : "";
+    if (!a.v || !a.v.length) return ex || "—";
     let s = a.v.map((id) => (id === "other" ? `Outro: ${a.other || "—"}` : lab(q.options, id))).join(" · ");
-    if (a.extra) s += ` | Evitar: ${a.extra}`;
+    if (ex) s += ` | ${ex}`;
     return s;
   }
   if (q.type === "scale") return q.items.map((it) => `${it.t.pt}: ${a[it.id] === undefined ? "—" : a[it.id] === 0 ? "não tem" : a[it.id] + "/5"}`).join(" · ");
