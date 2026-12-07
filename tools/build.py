@@ -26,6 +26,13 @@ SITE = "https://femik.ca/"
 LANGS = {"en": "", "pt": "pt/", "es": "es/"}
 X_DEFAULT = "en"  # versão mostrada a quem fala um idioma que não temos
 
+# perfis oficiais da Femik (entram no JSON-LD como "sameAs")
+SOCIAL = [
+    "https://www.instagram.com/femik.ca/",
+    "https://www.instagram.com/femik.br/",
+    "https://www.instagram.com/femik.es/",
+]
+
 GLOBE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
          '<path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>')
 CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
@@ -127,7 +134,36 @@ def main():
             },
         }
 
+        # dados estruturados (JSON-LD): invisíveis para o visitante, lidos pelo Google
+        json_ld = {
+            "@context": "https://schema.org",
+            "@type": "ProfessionalService",
+            "@id": SITE + "#femik",
+            "name": "Femik",
+            "url": SITE + out_dir,
+            "logo": SITE + "assets/logo/femik-simbolo.svg",
+            "image": SITE + "assets/logo/femik-og.png",
+            "description": t["meta.description"],
+            "email": "contato@femik.ca",
+            "inLanguage": texts[code]["meta"]["htmlLang"],
+            "knowsLanguage": ["en", "pt-BR", "es"],
+            "areaServed": [{"@type": "Country", "name": n} for n in ("Canada", "Brazil", "Spain")],
+            "sameAs": SOCIAL,
+            "hasOfferCatalog": {
+                "@type": "OfferCatalog",
+                "name": texts[code]["nav"]["services"] if "services" in texts[code].get("nav", {}) else "Services",
+                "itemListElement": [
+                    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": t[f"s{i}.title"], "description": t[f"s{i}.text"]}}
+                    for i in range(1, 6)
+                ],
+            },
+        }
+        json_ld_tag = ('  <script type="application/ld+json">\n'
+                       + json.dumps(json_ld, ensure_ascii=False, indent=2).replace("</", "<\\/")
+                       + "\n  </script>")
+
         special = {
+            "@jsonLd": json_ld_tag,
             "@site": SITE,
             "@autoLang": auto_lang_script(code, out_dir),
             "@root": root,

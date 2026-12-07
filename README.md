@@ -105,6 +105,12 @@ marca/            kit de marca (e marca/qr/ com os QR codes): SVG (texto em cont
 - Paleta: fundo `#07060F` / `#0D0B1E`, roxo `#7C3AED` `#A855F7`, índigo `#6366F1`, azul `#2563EB`, ciano `#22D3EE`
 - Tipografia do site: Sora (títulos) e Manrope (texto). Logotipo: Inter Display Bold convertida em contorno.
 
+## SEO
+
+- Título e descrição de cada idioma: `i18n/*.json` → `meta.title` e `meta.description`.
+- Dados estruturados (JSON-LD, invisíveis): gerados pelo `tools/build.py` (empresa, serviços, países, e-mail e Instagrams em `SOCIAL`).
+- Sitemap com `lastmod` e `x-default`, gerado pelo build.
+
 ## Estatísticas de visitas
 
 Cloudflare Web Analytics (grátis, sem cookies): o script fica no fim de `src/index.template.html` (vale para EN/PT/ES) e de `form/index.html`. O gerador interno de códigos (`form/codigo/`) fica de fora para não contar visitas da equipe. Painel: dash.cloudflare.com → Analytics → Web analytics → femik.ca.
