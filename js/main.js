@@ -16,9 +16,26 @@ const fmt = (str, vars) => str.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 const whatsLink = (texto) =>
   `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
 
-/* ---- Loader: some quando a página carrega (mín. 1,6 s, máx. 3,5 s) ---- */
+/* ---- Loader com o logo 3D: só na 1ª visita de cada sessão ----
+   Na 1ª visita: o logo 3D aparece e some assim que a página carrega (mínimo curto de 1,2 s para o logo
+   chegar a aparecer; máximo de 3,5 s). Nas páginas seguintes da mesma sessão (outro idioma, voltar,
+   recarregar): sem loader e sem baixar a biblioteca 3D. */
 (() => {
   const loader = document.getElementById("loader");
+  const root = document.documentElement;
+  let seen = false;
+  try { seen = !!sessionStorage.getItem("femik-seen"); sessionStorage.setItem("femik-seen", "1"); } catch (e) {}
+  if (seen || root.classList.contains("no-loader")) {
+    root.classList.add("no-loader");
+    loader.remove();
+    document.body.classList.remove("is-loading");
+    requestAnimationFrame(() => window.dispatchEvent(new Event("femik:loaded")));
+    return;
+  }
+  const s = document.createElement("script"); // o 3D só é baixado quando o loader vai aparecer
+  s.type = "module";
+  s.src = document.currentScript?.dataset.logo3d || "js/logo3d.js";
+  document.body.appendChild(s);
   const start = performance.now();
   let done = false;
   const hide = () => {
@@ -28,10 +45,9 @@ const whatsLink = (texto) =>
     document.body.classList.remove("is-loading");
     window.dispatchEvent(new Event("femik:loaded"));
   };
-  window.addEventListener("load", () => {
-    const wait = Math.max(0, 1600 - (performance.now() - start));
-    setTimeout(hide, wait);
-  });
+  const onLoad = () => setTimeout(hide, Math.max(0, 1200 - (performance.now() - start)));
+  if (document.readyState === "complete") onLoad();
+  else window.addEventListener("load", onLoad);
   setTimeout(hide, 3500); // segurança: nunca prende o visitante
 })();
 
@@ -499,4 +515,12 @@ document.getElementById("ano").textContent = new Date().getFullYear();
   sec.querySelector(".team-prev").addEventListener("click", prev);
   mq.addEventListener("change", layout);
   layout();
+})();
+
+/* ---- WhatsApp flutuante: some enquanto a seção de contato (que já tem o link) está na tela ---- */
+(() => {
+  const btn = document.querySelector(".whats-float");
+  const contact = document.getElementById("contact");
+  if (!btn || !contact || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([e]) => btn.classList.toggle("is-hidden", e.isIntersecting), { threshold: 0.15 }).observe(contact);
 })();

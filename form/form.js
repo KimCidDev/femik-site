@@ -7,9 +7,10 @@
 /* ---------- CONFIGURAÇÃO ---------- */
 const CONFIG = {
   // Serviço gratuito que transforma o envio em e-mail (sem servidor próprio).
-  // No 1º envio, o FormSubmit manda um e-mail de ATIVAÇÃO para kim@femik.ca — é preciso clicar nele uma vez.
-  endpoint: "https://formsubmit.co/ajax/kim@femik.ca",
-  cc: "isabel@femik.ca,felipe@femik.ca",
+  // No 1º envio, o FormSubmit manda um e-mail de ATIVAÇÃO para contato@femik.ca — é preciso clicar nele uma vez.
+  // contato@ é um grupo no Zoho que entrega para kim@, isabel@ e felipe@ (por isso não há cópia).
+  endpoint: "https://formsubmit.co/ajax/contato@femik.ca",
+  cc: "",
   fallbackEmail: "contato@femik.ca",
   secondsPerScreen: 22, // estimativa de tempo restante
 };
@@ -627,7 +628,7 @@ function buildReport() {
     _template: "table",
     _captcha: "false",
     _replyto: c.email || "",
-    _cc: CONFIG.cc,
+    ...(CONFIG.cc ? { _cc: CONFIG.cc } : {}),
     _honey: "",
     "🌡️ Temperatura do lead": `${ev.tempLabel} — ${ev.temp}/100`,
     "🧭 Serviços sugeridos": ev.services.join(" · ") || "—",

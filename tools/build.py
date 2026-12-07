@@ -145,6 +145,9 @@ def main():
             "image": SITE + "assets/logo/femik-og.png",
             "description": t["meta.description"],
             "email": "contato@femik.ca",
+            "telephone": "+1-604-338-6130",
+            # empresa de área de serviço: só cidade/província/país, sem rua
+            "address": {"@type": "PostalAddress", "addressLocality": "Calgary", "addressRegion": "AB", "addressCountry": "CA"},
             "inLanguage": texts[code]["meta"]["htmlLang"],
             "knowsLanguage": ["en", "pt-BR", "es"],
             "areaServed": [{"@type": "Country", "name": n} for n in ("Canada", "Brazil", "Spain")],

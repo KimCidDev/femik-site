@@ -62,6 +62,8 @@ section { position: relative; padding: 110px 0; }
   transition: opacity 0.6s ease, visibility 0.6s;
 }
 #loader.hide { opacity: 0; visibility: hidden; }
+.no-loader #loader { display: none; }
+.no-loader body.is-loading { overflow: auto; }
 .loader-stage { position: relative; width: 240px; height: 240px; }
 .loader-stage canvas, .loader-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* O SVG só aparece se o 3D não iniciar em 1,2 s; quando o 3D inicia, ele some de vez */
@@ -402,8 +404,9 @@ main { position: relative; z-index: 0; } /* todo o conteúdo fica abaixo do head
   position: fixed; right: 22px; bottom: 22px; z-index: 60; display: flex; align-items: center; gap: 10px;
   height: 60px; padding: 0 16px; border-radius: 99px; text-decoration: none; color: #fff;
   background: linear-gradient(135deg, #25d366, #128c7e); box-shadow: 0 14px 34px -8px rgba(37, 211, 102, 0.6);
-  animation: floaty 3s ease-in-out infinite; transition: transform 0.2s;
+  animation: floaty 3s ease-in-out infinite; transition: transform 0.2s, opacity 0.3s ease, scale 0.3s ease, visibility 0s;
 }
+.whats-float.is-hidden { opacity: 0; scale: 0.8; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s 0.3s; }
 .whats-float::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #25d366;
   animation: ping 2.2s ease-out infinite; pointer-events: none;

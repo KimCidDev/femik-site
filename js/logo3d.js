@@ -113,11 +113,13 @@ try {
   requestAnimationFrame(frame);
   stage.classList.add("has-3d");
 
-  // libera a GPU depois que o loader some
-  window.addEventListener("femik:loaded", () => setTimeout(() => {
+  // libera a GPU depois que o loader some (ou já, se ele sumiu antes de o 3D terminar de baixar)
+  const stop = () => setTimeout(() => {
     running = false;
     renderer.dispose();
-  }, 800));
+  }, 800);
+  if (document.getElementById("loader")?.classList.contains("hide")) stop();
+  else window.addEventListener("femik:loaded", stop);
 } catch (err) {
   console.warn("Logo 3D indisponível, usando SVG:", err);
 }
