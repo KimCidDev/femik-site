@@ -176,13 +176,21 @@ def main():
     print("ok  en/index.html (redirecionamento de links antigos)")
 
     # sitemap com as versões de idioma
+    # data da última mudança no conteúdo (último commit que mexeu nos textos, template, CSS ou JS)
+    import subprocess, datetime
+    try:
+        lastmod = subprocess.run(["git", "log", "-1", "--format=%cs", "--", "src", "i18n", "css", "js", "assets"],
+                                 cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        lastmod = ""
+    lastmod = lastmod or datetime.date.today().isoformat()
     urls = []
     for c, d in LANGS.items():
         alts = "".join(
             f'\n    <xhtml:link rel="alternate" hreflang="{texts[o]["meta"]["htmlLang"]}" href="{SITE}{od}"/>'
             for o, od in LANGS.items()
-        )
-        urls.append(f"  <url>\n    <loc>{SITE}{d}</loc>{alts}\n  </url>")
+        ) + f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{LANGS[X_DEFAULT]}"/>'
+        urls.append(f"  <url>\n    <loc>{SITE}{d}</loc>\n    <lastmod>{lastmod}</lastmod>{alts}\n  </url>")
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
