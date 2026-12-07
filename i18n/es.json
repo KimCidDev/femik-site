@@ -198,9 +198,9 @@
     "p2": "📱 Pensado para el celular",
     "p3": "💾 Se guarda solo",
     "cta": "Empezar la radiografía →",
-    "href": "form/?lang=es",
-    "note": "¿Aún no tienes tu código de acceso?",
-    "noteLink": "Pídelo por WhatsApp"
+    "href": "form/?lang=es&origem=site",
+    "note": "¿Prefieres hablar antes?",
+    "noteLink": "Escríbenos por WhatsApp"
   },
   "team": {
     "eyebrow": "El equipo",

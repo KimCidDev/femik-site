@@ -198,9 +198,9 @@
     "p2": "📱 Made for mobile",
     "p3": "💾 Saves as you go",
     "cta": "Start the X-ray →",
-    "href": "form/?lang=en",
-    "note": "Don't have your access code yet?",
-    "noteLink": "Ask us on WhatsApp"
+    "href": "form/?lang=en&origem=site",
+    "note": "Rather talk first?",
+    "noteLink": "Message us on WhatsApp"
   },
   "team": {
     "eyebrow": "The team",

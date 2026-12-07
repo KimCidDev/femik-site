@@ -51,12 +51,18 @@ código em `LANGS` no topo de `tools/build.py`.
 ## Briefing do cliente (femik.ca/form)
 Formulário interativo que substitui a reunião de diagnóstico (R3). Não aparece no Google (`noindex` + `robots.txt`).
 
-- **Acesso:** o cliente digita um código `FMK-XXXX-XX`, enviado por e-mail no contato R2.
-  Gere códigos e o texto do e-mail em **femik.ca/form/codigo/** (uso interno). Anote o código no CRM: ele identifica o lead na resposta.
-- **Envio:** as respostas chegam por e-mail em kim@femik.ca (cópia para isabel@ e felipe@), sempre em português,
-  com uma **avaliação automática**: temperatura do lead, serviços sugeridos, maturidade digital, clareza de marca,
-  urgência, capacidade de investimento, insatisfação e pontos de atenção. Inclui os dados brutos em JSON para o CRM.
-  Serviço de envio: FormSubmit (gratuito). **No primeiro envio, chega um e-mail de ativação em kim@femik.ca — clique em "Activate".**
+- **Duas entradas:**
+  - **Lead convidado:** digita um código `FMK-XXXX-XX` (a "chave"), enviado por e-mail no contato R2.
+    Gere códigos e o texto do e-mail em **femik.ca/form/codigo/** (uso interno). O código identifica o lead na resposta.
+  - **Visitante do site:** o card "Raio-X digital" abre `form/?origem=site`, **sem código**. O progresso fica num
+    identificador do aparelho (`SITE-…`). Anti-spam leve: não envia se a resposta levou menos de 45 s ou se o mesmo
+    aparelho já enviou há menos de 10 min. O e-mail chega com "[Site]" no assunto (leads: "[Lead FMK-…]") e o campo "Origem".
+- **Envio (dois canais, troca automática):** 1º **Web3Forms** → contato@femik.ca (grupo que entrega a Kim, Isabel e Felipe;
+  grátis até 250/mês; chave em `CONFIG.web3formsKey`). Se falhar, 2º **FormSubmit** → kim@ com cópia para isabel@ e felipe@.
+  Se os dois falharem, as respostas ficam salvas no aparelho e o cliente pode tentar de novo ou enviar por e-mail.
+  O relatório vem sempre em português, com uma **avaliação automática**: temperatura do lead, serviços sugeridos,
+  maturidade digital, clareza de marca, urgência, capacidade de investimento, insatisfação e pontos de atenção,
+  e os dados brutos em JSON para o CRM. (`form/ativar/`: página interna para ativar o FormSubmit em contato@, se um dia for preciso.)
 - **Idiomas:** PT, EN e ES (inglês por padrão, ou o idioma do celular).
 - **Editar perguntas:** `form/questions.js`. Pesos da avaliação: função `evaluate()` em `form/form.js`.
 - **Limite conhecido:** a checagem do código é feita no navegador — impede acesso casual, mas não é uma senha forte.

@@ -198,9 +198,9 @@
     "p2": "📱 Feito para o celular",
     "p3": "💾 Salva sozinho",
     "cta": "Começar o Raio-X →",
-    "href": "form/?lang=pt",
-    "note": "Ainda não tem seu código de acesso?",
-    "noteLink": "Peça pelo WhatsApp"
+    "href": "form/?lang=pt&origem=site",
+    "note": "Prefere conversar antes?",
+    "noteLink": "Fale com a gente pelo WhatsApp"
   },
   "team": {
     "eyebrow": "O time",

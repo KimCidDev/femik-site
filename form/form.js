@@ -27,7 +27,8 @@ const LANGS = ["en", "pt", "es"];
 
 /* ---------- Estado ---------- */
 const app = document.getElementById("app");
-const state = { lang: pickLang(), code: null, answers: {}, pos: 0, startedAt: null, skipped: [] };
+const state = { lang: pickLang(), code: null, origin: "lead", answers: {}, pos: 0, startedAt: null, skipped: [] };
+// "lead": entrou com o código (convidado pela equipe) · "site": veio do botão do site, sem código
 let lastSection = null;
 
 function pickLang() {
@@ -486,6 +487,7 @@ async function sendAnyChannel(fields) {
       access_key: CONFIG.web3formsKey,
       subject: fields._subject,
       from_name: "Raio-X Femik",
+      botcheck: false,
       ...(fields._replyto ? { replyto: fields._replyto } : {}),
       ...w,
     }]);
@@ -501,6 +503,13 @@ async function sendAnyChannel(fields) {
 
 async function submit() {
   const u = L();
+  // anti-spam da porta aberta (site): rápido demais ou repetido no mesmo aparelho → não envia de novo
+  if (state.origin === "site") {
+    const secs = state.startedAt ? (Date.now() - state.startedAt) / 1000 : 0;
+    let last = 0;
+    try { last = +localStorage.getItem("femik-site-last-send") || 0; } catch (_) {}
+    if (secs < 45 || Date.now() - last < 10 * 60 * 1000) { go("done"); return; }
+  }
   const btn = document.getElementById("sendBtn");
   const err = document.getElementById("sendErr");
   btn.disabled = true; btn.textContent = u.sending; err.textContent = "";
@@ -508,6 +517,7 @@ async function submit() {
   try {
     await sendAnyChannel(report.fields);
     state.answers.sentAt = new Date().toISOString(); save();
+    if (state.origin === "site") try { localStorage.setItem("femik-site-last-send", String(Date.now())); } catch (_) {}
     go("done");
   } catch (e) {
     console.warn("Envio falhou:", e);
@@ -663,7 +673,7 @@ function buildReport() {
   const country = COUNTRIES.find((x) => x.id === c.country);
   const mins = state.startedAt ? Math.max(1, Math.round((Date.now() - state.startedAt) / 60000)) : "—";
   const f = {
-    _subject: `Briefing Femik — ${c.company || "sem nome"} (${ev.tempLabel.replace(/^\S+\s/, "")})`,
+    _subject: `${state.origin === "site" ? "[Site]" : `[Lead ${state.code}]`} Briefing Femik — ${c.company || "sem nome"} (${ev.tempLabel.replace(/^\S+\s/, "")})`,
     _template: "table",
     _captcha: "false",
     _replyto: c.email || "",
@@ -684,7 +694,8 @@ function buildReport() {
     Site: c.website || "—",
     Instagram: c.instagram || "—",
     "País": country ? country.t.pt : "—",
-    "Código de acesso": state.code,
+    "Origem": state.origin === "site" ? "Visitante do site (sem código)" : "Lead convidado (com código)",
+    "Código de acesso": state.origin === "site" ? `— (${state.code}, identificador do aparelho)` : state.code,
     "Idioma do formulário": UI[state.lang].langName,
     "Tempo de preenchimento": `${mins} min`,
     "Perguntas puladas": state.skipped.length ? state.skipped.join(", ") : "nenhuma",
@@ -693,7 +704,7 @@ function buildReport() {
     const key = `${String(i + 1).padStart(2, "0")}. ${q.title.pt}`;
     f[key] = q.type === "contact" ? "(ver dados acima)" : answerPT(q, a[q.id]);
   });
-  f["Dados brutos (JSON — para importar no CRM)"] = JSON.stringify({ code: state.code, lang: state.lang, answers: a, evaluation: ev });
+  f["Dados brutos (JSON — para importar no CRM)"] = JSON.stringify({ code: state.code, origin: state.origin, lang: state.lang, answers: a, evaluation: ev });
 
   const text = Object.entries(f).filter(([k]) => !k.startsWith("_") && !k.startsWith("Dados brutos")).map(([k, v]) => `${k}: ${v}`).join("\n");
   return { fields: f, text };
@@ -714,9 +725,19 @@ document.addEventListener("keydown", (e) => {
 document.documentElement.lang = state.lang === "pt" ? "pt-BR" : state.lang;
 renderHeader();
 try {
+  const fromSite = new URLSearchParams(location.search).get("origem") === "site";
   const c = sessionStorage.getItem("femik-form-code");
   if (c && FemikCode.isValid(c)) {
     state.code = c;
+    const saved = load();
+    if (saved) Object.assign(state, saved);
+    screen = state.answers.sentAt ? "done" : "intro";
+  } else if (fromSite) {
+    // visitante do site: sem código. Um identificador próprio deste aparelho guarda o progresso.
+    let id = localStorage.getItem("femik-site-id");
+    if (!id) { id = "SITE-" + Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem("femik-site-id", id); }
+    state.code = id;
+    state.origin = "site";
     const saved = load();
     if (saved) Object.assign(state, saved);
     screen = state.answers.sentAt ? "done" : "intro";
