@@ -12,7 +12,7 @@ const CONFIG = {
   endpoint: "https://formsubmit.co/ajax/kim@femik.ca",
   // Segundo canal (Web3Forms): se a chave estiver preenchida, o envio tenta primeiro por ele e,
   // se falhar, pelo FormSubmit. Assim uma queda de um serviço não impede o envio.
-  web3formsKey: "",
+  web3formsKey: "a0547e4b-c5de-447d-8ac7-db3284a32057",
   cc: "isabel@femik.ca,felipe@femik.ca",
   fallbackEmail: "contato@femik.ca",
   secondsPerScreen: 22, // estimativa de tempo restante
