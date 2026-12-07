@@ -19,9 +19,8 @@ const CONFIG = {
 };
 
 const { SECTIONS, QUESTIONS, COUNTRIES, UI } = window.FORM;
-const SPEND_STOPS = [0, 500, 1000, 2500, 5000, 10000, 25000, 50000];
-const CURRENCIES = { BRL: "R$", CAD: "CA$", EUR: "€", USD: "US$" };
-const TO_CAD = { BRL: 0.25, CAD: 1, EUR: 1.5, USD: 1.37 };
+const { SPEND_STOPS, CURRENCIES, evaluate } = window.FemikEvaluate;
+const { servicesText, score } = window.FemikEvaluate;
 const COUNTRY_CUR = { BR: "BRL", CA: "CAD", ES: "EUR", PT: "EUR", US: "USD", XX: "USD" };
 const LANGS = ["en", "pt", "es"];
 
@@ -543,106 +542,7 @@ function renderDone() {
     </section>`;
 }
 
-/* =========================================================
-   AVALIAÇÃO AUTOMÁTICA (vai no e-mail para a equipe)
-   Critérios simples e explicáveis — ajuste os pesos aqui.
-   ========================================================= */
-function evaluate(a) {
-  const pick = (id) => (a[id] && a[id].v) || [];
-  const has = (id, opt) => { const v = pick(id); return Array.isArray(v) ? v.includes(opt) : v === opt; };
-  const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
-
-  // Satisfação (1–5; 0 = "não temos")
-  const sat = a.sat || {};
-  const satVals = Object.values(sat);
-  const answeredSat = satVals.filter((v) => v > 0);
-  const satAvgAll = satVals.length ? satVals.map((v) => (v === 0 ? 1 : v)).reduce((x, y) => x + y, 0) / satVals.length : 3;
-  const satAvg = answeredSat.length ? answeredSat.reduce((x, y) => x + y, 0) / answeredSat.length : null;
-
-  // Clareza de marca
-  let brand = { both: 90, mission: 70, slogan: 60, developing: 40, none: 20 }[pick("q5")] ?? 40;
-  if (has("q3", "searching")) brand -= 15;
-  if (has("q7", "defining")) brand -= 15;
-  if (has("q8", "unclear")) brand -= 10;
-  if (has("y5", "undefined")) brand -= 10;
-  if (pick("values").length >= 3) brand += 10;
-  brand = clamp(brand);
-
-  // Maturidade digital
-  const pro = ["crm", "erp", "booking", "ecommerce", "automation_tools", "accounting"];
-  const toolsPro = pick("tools").filter((x) => pro.includes(x)).length;
-  const channels = pick("q4").filter((x) => !["nochannel", "other"].includes(x)).length;
-  const hasSite = !!((a.contact || {}).website) || (pick("q19").length && !has("q19", "nosite"));
-  const maturity = clamp(((satAvgAll - 1) / 4) * 40 + (hasSite ? 10 : 0) + (Math.min(toolsPro, 3) / 3) * 20 + (has("q4", "nochannel") ? 0 : (Math.min(channels, 3) / 3) * 15) + brand * 0.15);
-
-  // Urgência
-  const urgency = { asap: 100, weeks: 80, months: 50, planning: 20 }[pick("start")] ?? 40;
-
-  // Capacidade de investimento (pelo gasto do último ano, convertido para CAD)
-  const sp = a.spend;
-  let invest = null, spendText = "—";
-  if (sp && !sp.notSay) {
-    const cad = SPEND_STOPS[sp.idx] * TO_CAD[sp.cur];
-    invest = sp.idx === 0 ? 10 : cad < 1000 ? 30 : cad < 4000 ? 50 : cad < 10000 ? 70 : cad < 30000 ? 85 : 95;
-    const sym = CURRENCIES[sp.cur];
-    const v = SPEND_STOPS[sp.idx].toLocaleString("pt-BR");
-    spendText = sp.idx === 0 ? "Nada" : sp.idx === SPEND_STOPS.length - 1 ? `${sym} ${v}+` : `Até ${sym} ${v}`;
-  } else if (sp && sp.notSay) spendText = "Preferiu não dizer";
-
-  // Dor = insatisfação
-  const pain = satAvg === null ? 50 : clamp(100 - ((satAvg - 1) / 4) * 100);
-
-  // Temperatura do lead
-  const temp = clamp(urgency * 0.4 + (invest ?? 45) * 0.3 + pain * 0.3);
-  const tempLabel = temp >= 70 ? "🔥 Quente" : temp >= 45 ? "🌤️ Morno" : "❄️ Frio";
-
-  // Serviços sugeridos (linhas da Femik)
-  const low = (k) => sat[k] !== undefined && sat[k] <= 2;
-  const svc = { Websites: 0, "Tráfego": 0, "Automação": 0, "Análise de Dados": 0 };
-  const t = pick("projectType");
-  if (t.includes("site_new") || t.includes("redesign") || t.includes("brand")) svc.Websites += 3;
-  if (has("q19", "nosite")) svc.Websites += 3;
-  if (low("site")) svc.Websites += 2;
-  svc.Websites += Math.min(pick("q19").filter((x) => !["nosite", "satisfied", "other"].includes(x)).length, 3);
-  if (t.includes("traffic")) svc["Tráfego"] += 3;
-  if (low("social")) svc["Tráfego"] += 2;
-  if (has("q4", "nochannel")) svc["Tráfego"] += 2;
-  if (has("q19", "seo")) svc["Tráfego"] += 2;
-  if (has("y1", "clients")) svc["Tráfego"] += 1;
-  if (has("y1", "revenue")) svc["Tráfego"] += 1;
-  if (has("q22", "seo")) svc["Tráfego"] += 1;
-  if (t.includes("automation")) svc["Automação"] += 3;
-  if (low("process")) svc["Automação"] += 2;
-  if (low("automation")) svc["Automação"] += 2;
-  svc["Automação"] += Math.min(pick("timeloss").filter((x) => ["messages", "quotes", "scheduling", "billing", "onboarding"].includes(x)).length, 3);
-  if (has("q18", "automate")) svc["Automação"] += 2;
-  ["chat", "booking", "crm"].forEach((x) => { if (has("q22", x)) svc["Automação"] += 1; });
-  if (has("y1", "organize")) svc["Automação"] += 1;
-  if (t.includes("data")) svc["Análise de Dados"] += 3;
-  if (low("org")) svc["Análise de Dados"] += 2;
-  if (pick("tools").length && pick("tools").every((x) => ["sheets", "paper", "none"].includes(x))) svc["Análise de Dados"] += 1;
-  if (has("y3", "predictable")) svc["Análise de Dados"] += 1;
-  ["reports", "sales_control"].forEach((x) => { if (has("timeloss", x)) svc["Análise de Dados"] += 1; });
-  if (has("q22", "crm")) svc["Análise de Dados"] += 1;
-  const services = Object.entries(svc).filter(([, s]) => s > 0).sort((x, y) => y[1] - x[1])
-    .map(([name, s]) => `${name} ${s >= 6 ? "★★★" : s >= 3 ? "★★☆" : "★☆☆"}`);
-
-  // Pontos de atenção
-  const unsureMap = { q2: ["nostory"], q3: ["searching"], q4: ["nochannel"], q5: ["developing"], y5: ["undefined"], q7: ["defining"], q8: ["unclear"], q10: ["unsure"], q22: ["guidance"], projectType: ["unsure"] };
-  const unsure = Object.entries(unsureMap).filter(([q, ids]) => ids.some((id) => has(q, id))).length;
-  const alerts = [];
-  if (unsure >= 3) alerts.push(`Muitas respostas "ainda não sei" (${unsure}) — vale uma conversa curta de alinhamento antes da proposta`);
-  if (pick("q22").length >= 7) alerts.push(`Pediu muitas funcionalidades (${pick("q22").length}) — propor o projeto em fases`);
-  if ((has("q22", "store") || has("q22", "payment") || has("q18", "sell")) && invest !== null && invest <= 50) alerts.push("Quer loja/pagamento online, mas o investimento declarado é baixo — apresentar opção enxuta ou em fases");
-  if (pick("start") === "asap" && pick("q22").length >= 6) alerts.push("Prazo urgente com escopo grande");
-  if (has("q10", "international") || has("y5", "international") || has("q22", "languages")) alerts.push("Interesse internacional — considerar site multilíngue");
-  if (t.includes("redesign") && sat.site >= 4) alerts.push("Diz estar satisfeito com o site, mas pede redesign — investigar o motivo real");
-  if (pick("q5") === "none") alerts.push("Quer ajuda com missão/slogan — oportunidade de branding");
-  if (has("q16", "suggest")) alerts.push("Quer que a Femik proponha a paleta de cores");
-  if (state.skipped.length >= 6) alerts.push(`Pulou ${state.skipped.length} perguntas`);
-
-  return { temp, tempLabel, maturity, brand, urgency, invest, pain, services, alerts, spendText, satAvg };
-}
+/* Avaliação automática: form/evaluate.js (a mesma regra é usada pelo CRM) */
 
 /* ---------- Monta o e-mail (sempre em português) ---------- */
 function answerPT(q, a) {
@@ -669,7 +569,7 @@ function answerPT(q, a) {
 function buildReport() {
   const a = state.answers;
   const c = a.contact || {};
-  const ev = evaluate(a);
+  const ev = evaluate(a, { skipped: state.skipped });
   const country = COUNTRIES.find((x) => x.id === c.country);
   const mins = state.startedAt ? Math.max(1, Math.round((Date.now() - state.startedAt) / 60000)) : "—";
   const f = {
@@ -679,13 +579,14 @@ function buildReport() {
     _replyto: c.email || "",
     ...(CONFIG.cc ? { _cc: CONFIG.cc } : {}),
     _honey: "",
-    "🌡️ Temperatura do lead": `${ev.tempLabel} — ${ev.temp}/100`,
-    "🧭 Serviços sugeridos": ev.services.join(" · ") || "—",
-    "📊 Maturidade digital": `${ev.maturity}/100`,
-    "🎨 Clareza de marca": `${ev.brand}/100`,
-    "⏰ Urgência": `${ev.urgency}/100`,
-    "💰 Capacidade de investimento": ev.invest === null ? "Sem dado" : `${ev.invest}/100 (gasto no último ano: ${ev.spendText})`,
-    "😣 Nível de insatisfação": `${ev.pain}/100${ev.satAvg ? ` (média ${ev.satAvg.toFixed(1)}/5)` : ""}`,
+    "🌡️ Temperatura do lead": ev.temp === null ? `${ev.tempLabel} — respostas insuficientes para avaliar` : `${ev.tempLabel} — ${ev.temp}/100`,
+    "🧩 Completude": `${ev.completeness}% das perguntas que pesam na avaliação (confiança ${ev.confidence})`,
+    "🧭 Serviços sugeridos": servicesText(ev) || "—",
+    "📊 Maturidade digital": score(ev.maturity),
+    "🎨 Clareza de marca": score(ev.brand),
+    "⏰ Urgência": score(ev.urgency),
+    "💰 Capacidade de investimento": ev.invest === null ? `sem dado (gasto no último ano: ${ev.spendText})` : `${ev.invest}/100 (gasto no último ano: ${ev.spendText})`,
+    "😣 Nível de insatisfação": ev.pain === null ? "sem dado" : `${ev.pain}/100${ev.satAvg ? ` (média ${ev.satAvg.toFixed(1)}/5)` : ""}`,
     "⚠️ Pontos de atenção": ev.alerts.join(" | ") || "Nenhum",
     Empresa: c.company || "—",
     Contato: c.name || "—",
@@ -704,7 +605,7 @@ function buildReport() {
     const key = `${String(i + 1).padStart(2, "0")}. ${q.title.pt}`;
     f[key] = q.type === "contact" ? "(ver dados acima)" : answerPT(q, a[q.id]);
   });
-  f["Dados brutos (JSON — para importar no CRM)"] = JSON.stringify({ code: state.code, origin: state.origin, lang: state.lang, answers: a, evaluation: ev });
+  f["Dados brutos (JSON — para importar no CRM)"] = JSON.stringify({ code: state.code, origin: state.origin, lang: state.lang, answers: a, skipped: state.skipped, evaluation: ev });
 
   const text = Object.entries(f).filter(([k]) => !k.startsWith("_") && !k.startsWith("Dados brutos")).map(([k, v]) => `${k}: ${v}`).join("\n");
   return { fields: f, text };
