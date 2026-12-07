@@ -52,8 +52,8 @@ código em `LANGS` no topo de `tools/build.py`.
 Formulário interativo que substitui a reunião de diagnóstico (R3). Não aparece no Google (`noindex` + `robots.txt`).
 
 - **Duas entradas:**
-  - **Lead convidado:** digita um código `FMK-XXXX-XX` (a "chave"), enviado por e-mail no contato R2.
-    Gere códigos e o texto do e-mail em **femik.ca/form/codigo/** (uso interno). O código identifica o lead na resposta.
+  - **Lead convidado:** digita um código `FMK-XXXX-XX` (a "chave"), enviado no contato R2. **O código é gerado pelo CRM**
+    (cada lead nasce com o seu, único; o convite em PT/EN/ES e para WhatsApp sai do cadastro do lead). O código identifica o lead na resposta.
   - **Visitante do site:** o card "Raio-X digital" abre `form/?origem=site`, **sem código**. O progresso fica num
     identificador do aparelho (`SITE-…`). Anti-spam leve: não envia se a resposta levou menos de 45 s ou se o mesmo
     aparelho já enviou há menos de 10 min. O e-mail chega com "[Site]" no assunto (leads: "[Lead FMK-…]") e o campo "Origem".
@@ -62,11 +62,19 @@ Formulário interativo que substitui a reunião de diagnóstico (R3). Não apare
   Se os dois falharem, as respostas ficam salvas no aparelho e o cliente pode tentar de novo ou enviar por e-mail.
   O relatório vem sempre em português, com uma **avaliação automática**: temperatura do lead, serviços sugeridos,
   maturidade digital, clareza de marca, urgência, capacidade de investimento, insatisfação e pontos de atenção,
-  e os dados brutos em JSON para o CRM. (`form/ativar/`: página interna para ativar o FormSubmit em contato@, se um dia for preciso.)
+  e os dados brutos em JSON para o CRM (importados na aba **Raio-X** do lead).
+- **Avaliação automática (`form/evaluate.js`):** resposta que falta não vira nota — cada nota só existe com respostas
+  que a sustentam ("sem dado" no lugar de um valor neutro). A temperatura usa só os sinais respondidos (prazo 40%,
+  investimento 30%, satisfação 30%); com menos de 2 dos 3, o lead fica **⚪ Inconclusivo**. O e-mail também traz a
+  **completude** (quanto das perguntas que pesam foi respondido) e a confiança. **O CRM usa uma cópia deste arquivo**
+  (`crm-femik/js/vendor/raiox-evaluate-site.js`): ao mudar a avaliação ou as perguntas, copie `evaluate.js` e
+  `questions.js` para o CRM.
+- **Envio direto para o CRM (preparado, desligado):** com `CONFIG.crmIntake` preenchido em `form/form.js`, o formulário
+  também manda as respostas para a Edge Function `raio-x` do Supabase (além do e-mail). Ativação: README do crm-femik.
 - **Idiomas:** PT, EN e ES (inglês por padrão, ou o idioma do celular).
-- **Editar perguntas:** `form/questions.js`. Pesos da avaliação: função `evaluate()` em `form/form.js`.
-- **Limite conhecido:** a checagem do código é feita no navegador — impede acesso casual, mas não é uma senha forte.
-  Códigos únicos com validade virão com o CRM (Supabase).
+- **Editar perguntas:** `form/questions.js` (não mude os ids das opções). Pesos da avaliação: `form/evaluate.js`.
+- **Limite conhecido:** a checagem do código no formulário é feita no navegador — impede acesso casual, mas não é uma
+  senha forte. A garantia de unicidade e a ligação ao lead ficam no CRM (tabela `lead_codes`).
 
 ## Como abrir
 Site estático, sem build. Para testar localmente:
@@ -103,7 +111,7 @@ css/style.css
 js/main.js        interações (loader, carrossel, menu, WhatsApp)
 js/logo3d.js      logo 3D (Three.js via CDN jsDelivr)
 assets/logo/      logos usados pelo site + imagem de compartilhamento
-form/             briefing do cliente (femik.ca/form) + gerador de códigos (form/codigo/)
+form/             briefing do cliente (femik.ca/form): perguntas, avaliação (evaluate.js), código (code.js)
 marca/            kit de marca (e marca/qr/ com os QR codes): SVG (texto em contorno) e PNG em alta (4096/8192 px)
 ```
 
@@ -119,4 +127,4 @@ marca/            kit de marca (e marca/qr/ com os QR codes): SVG (texto em cont
 
 ## Estatísticas de visitas
 
-Cloudflare Web Analytics (grátis, sem cookies): o script fica no fim de `src/index.template.html` (vale para EN/PT/ES) e de `form/index.html`. O gerador interno de códigos (`form/codigo/`) fica de fora para não contar visitas da equipe. Painel: dash.cloudflare.com → Analytics → Web analytics → femik.ca.
+Cloudflare Web Analytics (grátis, sem cookies): o script fica no fim de `src/index.template.html` (vale para EN/PT/ES) e de `form/index.html`. Painel: dash.cloudflare.com → Analytics → Web analytics → femik.ca.

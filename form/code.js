@@ -1,11 +1,13 @@
 /* =========================================================
    Femik — códigos de acesso do briefing (formato FMK-XXXX-YY)
    XXXX = 4 caracteres aleatórios · YY = verificação.
-   Usado pelo formulário (/form/) e pelo gerador (/form/codigo/).
+   Usado pelo formulário (/form/). Os códigos são gerados pelo CRM
+   (crm-femik/js/access-code.js é uma cópia fiel deste algoritmo —
+   se mudar aqui, mude lá e em supabase/raio-x.sql).
 
    Atenção: a verificação acontece no navegador. Ela impede acesso
-   casual e erros de digitação, mas não é uma senha forte. Códigos
-   únicos com validade virão quando o CRM (Supabase) estiver pronto.
+   casual e erros de digitação, mas não é uma senha forte. A unicidade
+   e a ligação ao lead ficam no CRM (tabela lead_codes).
    ========================================================= */
 (function () {
   const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0, O, 1, I
