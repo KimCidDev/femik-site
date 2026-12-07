@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Femik — ativar envio para contato@ (interno)</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07060f; color: #eceaf7; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(560px, 92vw); padding: 32px; border: 1px solid #2a2547; border-radius: 20px; background: #110f22; }
+    h1 { margin: 0 0 6px; font-size: 1.3rem; }
+    p, li { color: #b9b4d6; }
+    ol { padding-left: 20px; }
+    button { margin-top: 10px; padding: 12px 20px; border: 0; border-radius: 99px; font: 700 1rem system-ui; color: #fff; background: linear-gradient(135deg, #8b5cf6, #3b82f6); cursor: pointer; }
+    button.alt { background: #24203f; border: 1px solid #3a3462; }
+    .out { margin-top: 12px; padding: 12px; border-radius: 12px; background: #0b0a18; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; display: none; }
+    hr { border: 0; border-top: 1px solid #2a2547; margin: 24px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ativar o envio para contato@femik.ca</h1>
+    <p>Página interna (não aparece no Google). Serve só para ativar e testar o destino novo do Raio-X.</p>
+
+    <h2 style="font-size:1rem">Passo 1 — pedir a ativação</h2>
+    <ol>
+      <li>Clique no botão abaixo. Abre uma página do FormSubmit numa aba nova.</li>
+      <li>Ele manda um e-mail "Activate Form" para contato@ (chega nas três caixas).</li>
+      <li>Abra o e-mail e clique em <b>Activate Form</b>.</li>
+    </ol>
+    <form action="https://formsubmit.co/contato@femik.ca" method="POST" target="_blank">
+      <input type="hidden" name="_subject" value="Femik — ativação do Raio-X em contato@" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="Mensagem" value="Envio de ativação do formulário Raio-X (contato@femik.ca)." />
+      <button type="submit">Pedir ativação</button>
+    </form>
+
+    <hr />
+    <h2 style="font-size:1rem">Passo 2 — testar (depois de ativar)</h2>
+    <p>Faz um envio igual ao do formulário (o mesmo caminho que ele usa). Se der certo, chega um e-mail de teste em contato@.</p>
+    <button class="alt" id="test" type="button">Testar envio para contato@</button>
+    <div class="out" id="out"></div>
+  </main>
+  <script>
+    document.getElementById("test").addEventListener("click", async () => {
+      const out = document.getElementById("out");
+      out.style.display = "block";
+      out.textContent = "Enviando…";
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/contato@femik.ca", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ _subject: "Femik — teste do Raio-X em contato@", _template: "table", Mensagem: "Teste do caminho do formulário (AJAX)." }),
+        });
+        const data = await res.json().catch(() => ({}));
+        out.textContent = (res.ok && String(data.success) !== "false" ? "✅ Funcionou. " : "⚠️ Não funcionou. ") + "HTTP " + res.status + "\n" + JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "⚠️ Erro de rede: " + err.message + "\n(Se for 'Failed to fetch', teste em outro navegador ou sem bloqueador de anúncios.)";
+      }
+    });
+  </script>
+</body>
+</html>
