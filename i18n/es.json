@@ -4,7 +4,7 @@
     "ogLocale": "es_LA",
     "langName": "Español",
     "langShort": "ES",
-    "title": "Femik — Webs, automatización y datos para empresas que quieren crecer",
+    "title": "Femik — Webs, automatización y datos para tu empresa",
     "description": "Creamos webs que atraen clientes, automatizamos tareas repetitivas y convertimos tus datos en paneles claros. El equipo digital de las empresas en crecimiento en España."
   },
   "nav": {
@@ -173,7 +173,12 @@
   },
   "footer": {
     "tagline": "Presencia, automatización y datos para empresas en crecimiento.",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "follow": "Sigue a Femik",
+    "ca": "Canadá · inglés",
+    "br": "Brasil · portugués",
+    "es": "España · español",
+    "igAria": "Femik en Instagram"
   },
   "whats": {
     "aria": "Hablar con Femik por WhatsApp",

@@ -4,7 +4,7 @@
     "ogLocale": "pt_BR",
     "langName": "Português",
     "langShort": "PT",
-    "title": "Femik — Sites, automação e dados para empresas que querem crescer",
+    "title": "Femik — Sites, automação e dados para sua empresa crescer",
     "description": "Criamos sites que trazem clientes, automatizamos tarefas repetidas e transformamos seus dados em painéis claros. O time digital de empresas em crescimento em todo o Brasil."
   },
   "nav": {
@@ -173,7 +173,12 @@
   },
   "footer": {
     "tagline": "Presença, automação e dados para empresas em crescimento.",
-    "rights": "Todos os direitos reservados."
+    "rights": "Todos os direitos reservados.",
+    "follow": "Siga a Femik",
+    "ca": "Canadá · inglês",
+    "br": "Brasil · português",
+    "es": "Espanha · espanhol",
+    "igAria": "Femik no Instagram"
   },
   "whats": {
     "aria": "Falar com a Femik no WhatsApp",
