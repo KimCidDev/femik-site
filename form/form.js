@@ -10,6 +10,9 @@ const CONFIG = {
   // Destino ativado e testado: kim@ com cópia para isabel@ e felipe@.
   // (A troca para contato@femik.ca precisa de nova ativação no FormSubmit — fazer só depois de testada.)
   endpoint: "https://formsubmit.co/ajax/kim@femik.ca",
+  // Segundo canal (Web3Forms): se a chave estiver preenchida, o envio tenta primeiro por ele e,
+  // se falhar, pelo FormSubmit. Assim uma queda de um serviço não impede o envio.
+  web3formsKey: "",
   cc: "isabel@femik.ca,felipe@femik.ca",
   fallbackEmail: "contato@femik.ca",
   secondsPerScreen: 22, // estimativa de tempo restante
@@ -454,6 +457,48 @@ function isAnswered(q) {
   return true;
 }
 
+// envia por um canal; erro se o serviço não confirmar
+async function postJSON(url, body) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) === "false") throw new Error(data.message || res.status);
+    return data;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// tenta os canais em ordem e para no primeiro que funcionar (nunca envia duas vezes)
+async function sendAnyChannel(fields) {
+  const channels = [];
+  if (CONFIG.web3formsKey) {
+    const w = {};
+    for (const [k, v] of Object.entries(fields)) if (!k.startsWith("_")) w[k] = v;
+    channels.push(["Web3Forms", "https://api.web3forms.com/submit", {
+      access_key: CONFIG.web3formsKey,
+      subject: fields._subject,
+      from_name: "Raio-X Femik",
+      ...(fields._replyto ? { replyto: fields._replyto } : {}),
+      ...w,
+    }]);
+  }
+  channels.push(["FormSubmit", CONFIG.endpoint, fields]);
+  const errors = [];
+  for (const [name, url, body] of channels) {
+    try { return await postJSON(url, body); }
+    catch (e) { console.warn(`Envio por ${name} falhou:`, e); errors.push(`${name}: ${e && e.message ? e.message : e}`); }
+  }
+  throw new Error(errors.join(" · "));
+}
+
 async function submit() {
   const u = L();
   const btn = document.getElementById("sendBtn");
@@ -461,13 +506,7 @@ async function submit() {
   btn.disabled = true; btn.textContent = u.sending; err.textContent = "";
   const report = buildReport();
   try {
-    const res = await fetch(CONFIG.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(report.fields),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) === "false") throw new Error(data.message || res.status);
+    await sendAnyChannel(report.fields);
     state.answers.sentAt = new Date().toISOString(); save();
     go("done");
   } catch (e) {
