@@ -69,8 +69,9 @@ Formulário interativo que substitui a reunião de diagnóstico (R3). Não apare
   **completude** (quanto das perguntas que pesam foi respondido) e a confiança. **O CRM usa uma cópia deste arquivo**
   (`crm-femik/js/vendor/raiox-evaluate-site.js`): ao mudar a avaliação ou as perguntas, copie `evaluate.js` e
   `questions.js` para o CRM.
-- **Envio direto para o CRM (preparado, desligado):** com `CONFIG.crmIntake` preenchido em `form/form.js`, o formulário
-  também manda as respostas para a Edge Function `raio-x` do Supabase (além do e-mail). Ativação: README do crm-femik.
+- **Envio direto para o CRM:** o formulário manda as respostas primeiro para a Edge Function `raio-x` do Supabase
+  (`CONFIG.crmIntake`). Se o CRM confirmar que gravou, o e-mail sai **curto** (aviso com link do lead no CRM); se o CRM
+  falhar ou demorar mais de 12 s, sai o **e-mail completo** de sempre, como cópia de segurança. Detalhes: README do crm-femik.
 - **Idiomas:** PT, EN e ES (inglês por padrão, ou o idioma do celular).
 - **Editar perguntas:** `form/questions.js` (não mude os ids das opções). Pesos da avaliação: `form/evaluate.js`.
 - **Limite conhecido:** a checagem do código no formulário é feita no navegador — impede acesso casual, mas não é uma

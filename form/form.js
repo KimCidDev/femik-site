@@ -15,10 +15,11 @@ const CONFIG = {
   web3formsKey: "a0547e4b-c5de-447d-8ac7-db3284a32057",
   cc: "isabel@femik.ca,felipe@femik.ca",
   fallbackEmail: "contato@femik.ca",
-  // Envio direto para o CRM (Edge Function "raio-x" do Supabase). VAZIO = desligado.
-  // Para ativar, siga "Ativar o envio direto" no README do crm-femik e cole aqui o endereço
-  // (ex.: https://<projeto>.supabase.co/functions/v1/raio-x). O e-mail continua a ser enviado.
-  crmIntake: "",
+  // Envio direto para o CRM (Edge Function "raio-x" do Supabase). VAZIO = desligado (só e-mail completo).
+  // Ligado: as respostas vão primeiro para o CRM; se ele confirmar que gravou, sai só um e-mail curto
+  // de aviso (com o link do lead); se falhar ou não responder, sai o e-mail completo como hoje.
+  crmIntake: "https://vtsadzpnrueugqrvdpux.supabase.co/functions/v1/raio-x",
+  crmUrl: "https://kimciddev.github.io/crm-femik/",
   secondsPerScreen: 22, // estimativa de tempo restante
 };
 
@@ -504,13 +505,46 @@ async function sendAnyChannel(fields) {
   throw new Error(errors.join(" · "));
 }
 
-// Cópia direta para o CRM, se CONFIG.crmIntake estiver preenchido. Falha aqui não afeta o envio.
-function sendToCrm(raw) {
-  if (!CONFIG.crmIntake) return;
+// Envio direto para o CRM. Devolve { saved, lead_id, company, created } ou null se não deu
+// (desligado, fora do ar, lento demais): nesse caso o e-mail completo é a cópia de segurança.
+async function sendToCrm(raw) {
+  if (!CONFIG.crmIntake) return null;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
   try {
-    fetch(CONFIG.crmIntake, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...raw, website: "" }), keepalive: true })
-      .catch((e) => console.warn("CRM: envio direto falhou", e));
-  } catch (e) { console.warn("CRM: envio direto falhou", e); }
+    const res = await fetch(CONFIG.crmIntake, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...raw, website: "" }), signal: ctrl.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data && data.saved === true ? data : null;
+  } catch (e) {
+    console.warn("CRM: envio direto falhou", e);
+    return null;
+  } finally { clearTimeout(t); }
+}
+
+// E-mail curto de aviso (as respostas já estão no CRM)
+function noticeFields(report, crm) {
+  const ev = report.raw.evaluation;
+  const c = report.raw.answers.contact || {};
+  const f = report.fields;
+  const link = crm.lead_id ? `${CONFIG.crmUrl}#/lead/${crm.lead_id}/raiox` : CONFIG.crmUrl;
+  const who = crm.company || c.company || "sem nome";
+  return {
+    _subject: `${state.origin === "site" ? "[Site] Novo lead —" : `[Lead ${state.code}]`} Raio-X respondido: ${who} (${ev.tempLabel.replace(/^\S+\s/, "")})`,
+    _template: "table", _captcha: "false", _replyto: f._replyto, ...(f._cc ? { _cc: f._cc } : {}), _honey: "",
+    "✅ Resposta": state.origin === "site"
+      ? "Um visitante do site respondeu o Raio-X. O CRM já criou o lead (etapa 01, responsável Isabel) com as respostas."
+      : "O lead respondeu o Raio-X. As respostas e a avaliação já estão no CRM, na aba Raio-X do lead.",
+    "🔗 Abrir no CRM": link,
+    Empresa: who,
+    Contato: [c.name, c.email, c.whatsapp].filter(Boolean).join(" · ") || "—",
+    "🌡️ Temperatura do lead": f["🌡️ Temperatura do lead"],
+    "🧩 Completude": f["🧩 Completude"],
+    "🧭 Serviços sugeridos": f["🧭 Serviços sugeridos"],
+    Origem: f["Origem"],
+  };
 }
 
 async function submit() {
@@ -527,8 +561,14 @@ async function submit() {
   btn.disabled = true; btn.textContent = u.sending; err.textContent = "";
   const report = buildReport();
   try {
-    await sendAnyChannel(report.fields);
-    sendToCrm(report.raw); // não bloqueia: o e-mail já foi enviado
+    // 1º o CRM; se gravou, só um aviso curto por e-mail; se não, o e-mail completo (cópia de segurança)
+    const crm = await sendToCrm(report.raw);
+    if (crm) {
+      // já está no CRM: se o aviso por e-mail falhar, o cliente não precisa reenviar
+      try { await sendAnyChannel(noticeFields(report, crm)); } catch (e) { console.warn("Aviso por e-mail falhou (resposta já gravada no CRM):", e); }
+    } else {
+      await sendAnyChannel(report.fields);
+    }
     state.answers.sentAt = new Date().toISOString(); save();
     if (state.origin === "site") try { localStorage.setItem("femik-site-last-send", String(Date.now())); } catch (_) {}
     go("done");
