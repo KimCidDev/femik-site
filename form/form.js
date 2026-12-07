@@ -15,6 +15,10 @@ const CONFIG = {
   web3formsKey: "a0547e4b-c5de-447d-8ac7-db3284a32057",
   cc: "isabel@femik.ca,felipe@femik.ca",
   fallbackEmail: "contato@femik.ca",
+  // Envio direto para o CRM (Edge Function "raio-x" do Supabase). VAZIO = desligado.
+  // Para ativar, siga "Ativar o envio direto" no README do crm-femik e cole aqui o endereço
+  // (ex.: https://<projeto>.supabase.co/functions/v1/raio-x). O e-mail continua a ser enviado.
+  crmIntake: "",
   secondsPerScreen: 22, // estimativa de tempo restante
 };
 
@@ -500,6 +504,15 @@ async function sendAnyChannel(fields) {
   throw new Error(errors.join(" · "));
 }
 
+// Cópia direta para o CRM, se CONFIG.crmIntake estiver preenchido. Falha aqui não afeta o envio.
+function sendToCrm(raw) {
+  if (!CONFIG.crmIntake) return;
+  try {
+    fetch(CONFIG.crmIntake, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...raw, website: "" }), keepalive: true })
+      .catch((e) => console.warn("CRM: envio direto falhou", e));
+  } catch (e) { console.warn("CRM: envio direto falhou", e); }
+}
+
 async function submit() {
   const u = L();
   // anti-spam da porta aberta (site): rápido demais ou repetido no mesmo aparelho → não envia de novo
@@ -515,6 +528,7 @@ async function submit() {
   const report = buildReport();
   try {
     await sendAnyChannel(report.fields);
+    sendToCrm(report.raw); // não bloqueia: o e-mail já foi enviado
     state.answers.sentAt = new Date().toISOString(); save();
     if (state.origin === "site") try { localStorage.setItem("femik-site-last-send", String(Date.now())); } catch (_) {}
     go("done");
@@ -605,10 +619,11 @@ function buildReport() {
     const key = `${String(i + 1).padStart(2, "0")}. ${q.title.pt}`;
     f[key] = q.type === "contact" ? "(ver dados acima)" : answerPT(q, a[q.id]);
   });
-  f["Dados brutos (JSON — para importar no CRM)"] = JSON.stringify({ code: state.code, origin: state.origin, lang: state.lang, answers: a, skipped: state.skipped, evaluation: ev });
+  const raw = { code: state.code, origin: state.origin, lang: state.lang, answers: a, skipped: state.skipped, evaluation: ev };
+  f["Dados brutos (JSON — para importar no CRM)"] = JSON.stringify(raw);
 
   const text = Object.entries(f).filter(([k]) => !k.startsWith("_") && !k.startsWith("Dados brutos")).map(([k, v]) => `${k}: ${v}`).join("\n");
-  return { fields: f, text };
+  return { fields: f, text, raw };
 }
 
 /* ---------- Teclado global ---------- */
