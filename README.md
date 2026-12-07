@@ -129,3 +129,11 @@ marca/            kit de marca (e marca/qr/ com os QR codes): SVG (texto em cont
 ## Estatísticas de visitas
 
 Cloudflare Web Analytics (grátis, sem cookies): o script fica no fim de `src/index.template.html` (vale para EN/PT/ES) e de `form/index.html`. Painel: dash.cloudflare.com → Analytics → Web analytics → femik.ca.
+
+## Objetivos futuros
+
+- **Páginas por serviço (SEO de serviço):** uma página para cada serviço — Websites, Automação, Dados,
+  CRM sob medida e Apps — nas 3 línguas (EN/PT/ES), cada uma com um caso real. Começar quando o primeiro
+  cliente fechar e houver um projeto para mostrar. (Registrado em 07/12/2026.)
+- Pedir avaliações no Perfil da Empresa no Google aos primeiros clientes.
+- Acompanhar o Performance do Search Console e as visitas na Cloudflare.
