@@ -39,11 +39,11 @@ function pickLang() {
   const q = new URLSearchParams(location.search).get("lang");
   if (LANGS.includes(q)) return q;
   try { const s = localStorage.getItem("femik-lang"); if (LANGS.includes(s)) return s; } catch (_) {}
-  for (const l of navigator.languages || [navigator.language || ""]) {
-    const c = String(l).slice(0, 2).toLowerCase();
-    if (LANGS.includes(c)) return c;
-  }
-  return "en";
+  // Só o idioma PRINCIPAL do aparelho conta: celular em português → PT, em espanhol → ES;
+  // qualquer outro (inglês, francês, mandarim, punjabi…) → inglês. O convite do CRM em EN/ES
+  // já manda ?lang=, e o cliente sempre pode trocar no topo (PT · EN · ES).
+  const first = String((navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2).toLowerCase();
+  return first === "pt" || first === "es" ? first : "en";
 }
 const L = () => UI[state.lang];
 const tr = (obj) => (obj ? obj[state.lang] || obj.pt : "");
