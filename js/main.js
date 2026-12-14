@@ -6,7 +6,7 @@
    Formato: código do país + DDD + número, só dígitos.
    */
 const CONFIG = {
-  whatsapp: "16043386130",
+  whatsapp: "5577981061894",
 };
 
 /* Textos do idioma da página — injetados por tools/build.py (ver i18n/*.json) */
